@@ -1,0 +1,5 @@
+package com.portal.demo.entity;
+import jakarta.persistence.*;
+
+@Entity @Table(name="memo_committee_member", uniqueConstraints=@UniqueConstraint(name="uk_memo_committee_member",columnNames={"committee_id","email"}))
+public class CommitteeMember { @Id @GeneratedValue(strategy=GenerationType.UUID) private UUID id; @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="committee_id",nullable=false) private Committee committee; @Column(nullable=false) private String email; @Column(name="entra_object_id",length=36) private String entraObjectId; private boolean chairman; protected CommitteeMember(){} public CommitteeMember(Committee committee,String email){this.committee=committee;this.email=email.toLowerCase(Locale.ROOT);} public String getEmail(){return email;} public String getEntraObjectId(){return entraObjectId;} public boolean isChairman(){return chairman;} public void setChairman(boolean value){chairman=value;} public void setEntraObjectId(String value){entraObjectId=value==null||value.isBlank()?null:UUID.fromString(value.trim()).toString();} }

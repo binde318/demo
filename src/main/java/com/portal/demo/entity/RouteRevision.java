@@ -1,0 +1,4 @@
+package com.portal.demo.entity;
+import jakarta.persistence.*;
+
+@Entity @Table(name="memo_route_revision") public class RouteRevision { @Id @GeneratedValue(strategy=GenerationType.UUID) private UUID id; @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="memo_id",nullable=false) private Memo memo; @Column(nullable=false) private int revisionNumber; @Column(nullable=false) private Instant createdAt=Instant.now(); @Column(nullable=false) private String createdBy; @Column(length=2000) private String reason; @Column(length=4000,nullable=false) private String routeSnapshot; protected RouteRevision(){} public RouteRevision(Memo memo,int number,String actor,String reason,String snapshot){this.memo=memo;revisionNumber=number;createdBy=actor;this.reason=reason;routeSnapshot=Objects.requireNonNullElse(snapshot,"");} }

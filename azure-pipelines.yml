@@ -1,0 +1,44 @@
+trigger:
+  branches:
+    include:
+      - master
+      - main
+      - dev
+      - prod
+  paths:
+    include:
+      - backend/**
+
+pool:
+  name: Default
+
+steps:
+- task: Maven@4
+  displayName: 'Build Memo Portal Backend with Maven'
+  inputs:
+    mavenPomFile: 'backend/pom.xml'
+    mavenOptions: '-Xmx3072m'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '21'
+    jdkArchitectureOption: 'x64'
+    publishJUnitResults: true
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    goals: 'clean verify'
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish Memo Backend API artifact'
+  inputs:
+    targetPath: 'backend/target'
+    artifact: 'memo-backend'
+    publishLocation: 'pipeline'
+
+- task: PowerShell@2
+  displayName: Keep latest 3 server build and release caches
+  condition: and(always(), eq(variables['Agent.OS'], 'Windows_NT'))
+  continueOnError: true
+  timeoutInMinutes: 20
+  inputs:
+    targetType: filePath
+    filePath: '$(Build.SourcesDirectory)/.azure-pipelines/retention/Remove-OldAgentFiles.ps1'
+    arguments: '-WorkFolder "$(Agent.WorkFolder)" -Keep 3'
+    pwsh: false

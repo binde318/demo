@@ -1,0 +1,5 @@
+package com.portal.demo.service;
+
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+@Component public class ReminderScheduler { private final ReminderService reminders; private final NotificationService notifications; public ReminderScheduler(ReminderService reminders,NotificationService notifications){this.reminders=reminders;this.notifications=notifications;} @Scheduled(fixedDelayString="${app.reminders.poll-ms:3600000}") public void sendDueReminders(){reminders.processDueReminders();} @Scheduled(fixedDelayString="${app.notifications.delivery-poll-ms:10000}") public void deliverQueuedNotifications(){notifications.deliverQueued();} @Scheduled(cron="${app.notifications.cleanup-cron:0 30 2 * * *}") public void purgeOldNotifications(){int removed=notifications.purgeFinished();if(removed>0)org.slf4j.LoggerFactory.getLogger(ReminderScheduler.class).info("Removed {} finished notification deliveries past the retention period",removed);} }

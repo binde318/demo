@@ -1,0 +1,70 @@
+trigger:
+  branches:
+    include:
+      - master
+      - main
+      - dev
+      - prod
+  paths:
+    include:
+      - frontend/**
+
+pool:
+  name: Default
+
+steps:
+# Install Node.js
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: 'Install Node.js'
+
+# Install dependencies
+- script: |
+    cd frontend
+    npm install
+  displayName: 'Install dependencies'
+  condition: succeeded()
+
+# Run frontend regression tests before producing an artifact.
+- script: |
+    cd frontend
+    npm test
+  displayName: 'Test frontend workflows'
+  condition: succeeded()
+
+# Build React app with Vite
+- script: |
+    cd frontend
+    npm run build
+  displayName: 'Build React app with Vite'
+  condition: succeeded()
+
+# Ensure public assets are included in dist
+- task: CopyFiles@2
+  inputs:
+    SourceFolder: '$(Build.SourcesDirectory)/frontend/public'
+    Contents: '**'
+    TargetFolder: '$(Build.SourcesDirectory)/frontend/dist'
+    OverWrite: true
+  displayName: 'Copy public assets to dist'
+  condition: succeeded()
+
+# Publish dist folder as artifact for release pipeline
+- task: PublishPipelineArtifact@1
+  inputs:
+    targetPath: '$(Build.SourcesDirectory)/frontend/dist'
+    artifact: 'memo-frontend-build'
+    publishLocation: 'pipeline'
+  displayName: 'Publish dist folder as artifact'
+
+- task: PowerShell@2
+  displayName: Keep latest 3 server build and release caches
+  condition: and(always(), eq(variables['Agent.OS'], 'Windows_NT'))
+  continueOnError: true
+  timeoutInMinutes: 20
+  inputs:
+    targetType: filePath
+    filePath: '$(Build.SourcesDirectory)/.azure-pipelines/retention/Remove-OldAgentFiles.ps1'
+    arguments: '-WorkFolder "$(Agent.WorkFolder)" -Keep 3'
+    pwsh: false

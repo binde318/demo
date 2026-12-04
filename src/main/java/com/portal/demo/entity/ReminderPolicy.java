@@ -1,0 +1,6 @@
+package com.portal.demo.entity;
+
+import com.novabank.memo.enums.RouteStepType;
+import jakarta.persistence.*;
+
+@Entity @Table(name="memo_reminder_policy") public class ReminderPolicy { @Id @GeneratedValue(strategy=GenerationType.UUID) private UUID id; @Enumerated(EnumType.STRING) private RouteStepType stepType; @Column(nullable=false) private int thresholdHours; @Column(nullable=false) private int repeatHours; @Column(length=2000) private String recipients; private boolean enabled=true; protected ReminderPolicy(){} public ReminderPolicy(RouteStepType type,int threshold,int repeat,String recipients){stepType=type;thresholdHours=threshold;repeatHours=repeat;this.recipients=normaliseRecipients(recipients);} public UUID getId(){return id;} public RouteStepType getStepType(){return stepType;} public int getThresholdHours(){return thresholdHours;} public int getRepeatHours(){return repeatHours;} public String getRecipients(){return recipients==null?"":recipients;} public boolean isEnabled(){return enabled;} public void update(RouteStepType type,int threshold,int repeat,String values,boolean value){stepType=type;thresholdHours=threshold;repeatHours=repeat;recipients=normaliseRecipients(values);enabled=value;} private static String normaliseRecipients(String values){return values==null||values.isBlank()?null:values.trim();} }
